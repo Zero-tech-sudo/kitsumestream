@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KitsuneStream — Anime Discovery</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080b14;--bg2:#0d1120;--bg3:#131929;--card:#0f1521;--border:#1e2a3a;--accent:#e8451a;--accent2:#ff6b35;--gold:#f5c518;--text:#e8eaf0;--text2:#8a94a6;--text3:#4a5568;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px;}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:64px;background:linear-gradient(to bottom,rgba(8,11,20,.98),rgba(8,11,20,.7));backdrop-filter:blur(20px);border-bottom:1px solid rgba(232,69,26,.15);}
+.logo{font-family:'Bebas Neue',cursive;font-size:1.8rem;letter-spacing:3px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;}
+.logo span{-webkit-text-fill-color:#fff;}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:.9rem;font-weight:500;letter-spacing:.5px;transition:color .2s;cursor:pointer;}
+.nav-links a:hover,.nav-links a.active{color:var(--accent2);}
+.search-bar{display:flex;align-items:center;gap:.5rem;background:var(--bg3);border:1px solid var(--border);border-radius:24px;padding:.4rem 1rem;transition:border-color .2s;}
+.search-bar:focus-within{border-color:var(--accent);}
+.search-bar input{background:none;border:none;outline:none;color:var(--text);font-family:'Outfit',sans-serif;font-size:.9rem;width:200px;}
+.search-bar input::placeholder{color:var(--text3);}
+.search-btn{background:none;border:none;cursor:pointer;color:var(--text2);padding:2px;transition:color .2s;}
+.search-btn:hover{color:var(--accent);}
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding-top:64px;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 60% 50%,rgba(232,69,26,.15) 0%,transparent 60%);}
+.hero-bg::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(232,69,26,.02) 60px,rgba(232,69,26,.02) 61px),repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(232,69,26,.02) 60px,rgba(232,69,26,.02) 61px);}
+.hero-content{position:relative;z-index:2;padding:0 4rem;max-width:600px;animation:fadeUp .8s ease both;}
+.hero-tag{display:inline-flex;align-items:center;gap:.4rem;background:rgba(232,69,26,.15);border:1px solid rgba(232,69,26,.3);color:var(--accent2);padding:.3rem .8rem;border-radius:20px;font-size:.75rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:1.5rem;}
+.hero-title{font-family:'Bebas Neue',cursive;font-size:clamp(3rem,7vw,5.5rem);line-height:.95;letter-spacing:2px;margin-bottom:1.2rem;}
+.hero-title .accent{color:var(--accent);}
+.hero-desc{color:var(--text2);font-size:1.05rem;line-height:1.7;margin-bottom:2rem;font-weight:300;}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:.75rem 2rem;border-radius:8px;font-family:'Outfit',sans-serif;font-weight:600;font-size:.95rem;cursor:pointer;transition:transform .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:.5rem;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,69,26,.35);}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border);padding:.75rem 2rem;border-radius:8px;font-family:'Outfit',sans-serif;font-weight:500;font-size:.95rem;cursor:pointer;transition:border-color .2s,color .2s;}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent2);}
+.hero-cards{position:absolute;right:3rem;top:50%;transform:translateY(-50%);display:flex;gap:1rem;animation:fadeIn 1s .3s ease both;}
+.hero-card{width:140px;border-radius:12px;overflow:hidden;position:relative;cursor:pointer;transition:transform .3s,box-shadow .3s;border:1px solid var(--border);}
+.hero-card:nth-child(2){transform:translateY(-20px);}
+.hero-card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 20px 40px rgba(0,0,0,.5);}
+.hero-card:nth-child(2):hover{transform:translateY(-28px) scale(1.02);}
+.hero-card img{width:100%;height:210px;object-fit:cover;display:block;}
+.hero-card-info{position:absolute;bottom:0;left:0;right:0;padding:1rem .75rem .75rem;background:linear-gradient(to top,rgba(8,11,20,.95),transparent);}
+.hero-card-title{font-size:.75rem;font-weight:600;line-height:1.3;}
+.hero-card-score{color:var(--gold);font-size:.7rem;font-weight:600;margin-top:.2rem;}
+/* SECTIONS */
+.section{padding:4rem 3rem;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;}
+.section-title{font-family:'Bebas Neue',cursive;font-size:1.8rem;letter-spacing:2px;display:flex;align-items:center;gap:.75rem;}
+.section-title::before{content:'';width:4px;height:28px;background:linear-gradient(to bottom,var(--accent),var(--accent2));border-radius:2px;}
+.see-all{color:var(--accent2);font-size:.85rem;font-weight:500;cursor:pointer;transition:opacity .2s;}
+.see-all:hover{opacity:.7;}
+/* CARDS */
+.anime-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:1.25rem;}
+.anime-card{background:var(--card);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s;border:1px solid var(--border);animation:fadeUp .5s ease both;}
+.anime-card:hover{transform:translateY(-6px);box-shadow:0 16px 32px rgba(0,0,0,.5);border-color:rgba(232,69,26,.4);}
+.anime-card:hover .card-overlay{opacity:1;}
+.anime-card:hover .card-img{transform:scale(1.06);}
+.card-img-wrap{position:relative;padding-top:145%;overflow:hidden;background:var(--bg3);}
+.card-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+.card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(8,11,20,.9),rgba(232,69,26,.1));display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;}
+.info-btn{background:var(--accent);border:none;color:#fff;padding:.5rem 1.1rem;border-radius:6px;font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;letter-spacing:.3px;}
+.card-badge{position:absolute;top:8px;left:8px;background:var(--accent);color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;}
+.card-score{position:absolute;top:8px;right:8px;background:rgba(8,11,20,.88);color:var(--gold);font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:4px;}
+.card-info{padding:.8rem;}
+.card-title{font-size:.85rem;font-weight:600;line-height:1.35;margin-bottom:.3rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card-desc{font-size:.71rem;color:var(--text2);line-height:1.55;margin-bottom:.4rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card-meta{display:flex;gap:.4rem;flex-wrap:wrap;}
+.card-tag{font-size:.63rem;color:var(--text2);background:var(--bg3);padding:2px 7px;border-radius:3px;}
+/* GENRES */
+.genres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;}
+.genre-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem;cursor:pointer;transition:all .2s;text-align:center;font-size:.9rem;font-weight:500;}
+.genre-card:hover,.genre-card.ag{background:rgba(232,69,26,.15);border-color:var(--accent);color:var(--accent2);}
+.genre-icon{font-size:1.5rem;margin-bottom:.4rem;}
+/* DETAIL */
+.detail-banner{position:relative;height:420px;overflow:hidden;}
+.detail-banner img{width:100%;height:100%;object-fit:cover;object-position:top center;}
+.db-ov1{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 0%,rgba(8,11,20,.4) 60%,transparent 100%);}
+.db-ov2{position:absolute;inset:0;background:linear-gradient(to right,rgba(8,11,20,.92) 0%,transparent 55%);}
+.detail-back{position:absolute;top:80px;left:2rem;background:rgba(8,11,20,.75);border:1px solid var(--border);color:var(--text);padding:.5rem 1rem;border-radius:8px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem;transition:border-color .2s;z-index:10;}
+.detail-back:hover{border-color:var(--accent);}
+.detail-layout{display:grid;grid-template-columns:255px 1fr;gap:3rem;padding:0 3rem 5rem;margin-top:-110px;position:relative;z-index:2;}
+.detail-left{display:flex;flex-direction:column;gap:1rem;}
+.detail-poster{border-radius:12px;overflow:hidden;border:2px solid var(--border);box-shadow:0 24px 48px rgba(0,0,0,.7);}
+.detail-poster img{width:100%;display:block;}
+.watchlist-btn{background:transparent;border:1px solid var(--accent);color:var(--accent2);padding:.75rem 1.5rem;border-radius:8px;font-family:'Outfit',sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;}
+.watchlist-btn:hover,.watchlist-btn.added{background:rgba(232,69,26,.15);}
+.detail-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;}
+.meta-item{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.6rem .8rem;}
+.meta-item .lbl{font-size:.63rem;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.15rem;}
+.meta-item .val{font-size:.85rem;font-weight:500;}
+.detail-info{padding-top:115px;}
+.detail-title-en{font-family:'Bebas Neue',cursive;font-size:clamp(2rem,4vw,3rem);letter-spacing:2px;line-height:1;margin-bottom:.3rem;}
+.detail-title-jp{color:var(--text2);font-size:.88rem;margin-bottom:1.2rem;}
+.detail-stats{display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);}
+.dstat-val{font-family:'Bebas Neue',cursive;font-size:1.8rem;letter-spacing:1px;color:var(--accent2);}
+.dstat-val.gold{color:var(--gold);}
+.dstat-lbl{font-size:.68rem;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;}
+.detail-genres{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.dg-tag{background:rgba(232,69,26,.15);border:1px solid rgba(232,69,26,.3);color:var(--accent2);font-size:.75rem;padding:4px 12px;border-radius:20px;font-weight:500;}
+.dsh{font-family:'Bebas Neue',cursive;font-size:1.15rem;letter-spacing:1.5px;color:var(--text2);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem;}
+.dsh::before{content:'';width:3px;height:18px;background:var(--accent);border-radius:2px;}
+.detail-desc{color:var(--text2);line-height:1.9;font-size:.95rem;}
+
+/* FIND & WATCH SECTION — enhanced */
+.watch-section{margin-top:2rem;}
+.watch-section-heading{font-family:'Bebas Neue',cursive;font-size:1.4rem;letter-spacing:2px;margin-bottom:1rem;display:flex;align-items:center;gap:.6rem;}
+.watch-section-heading::before{content:'';width:3px;height:22px;background:linear-gradient(to bottom,var(--accent),var(--accent2));border-radius:2px;}
+.watch-section-sub{color:var(--text2);font-size:.85rem;margin-bottom:1.25rem;}
+.watch-platforms{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.75rem;}
+.watch-platform{display:flex;align-items:center;gap:.75rem;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem;text-decoration:none;color:var(--text);font-weight:500;font-size:.88rem;transition:all .25s;position:relative;overflow:hidden;}
+.watch-platform::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(232,69,26,.08),transparent);opacity:0;transition:opacity .25s;}
+.watch-platform:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.3);}
+.watch-platform:hover::before{opacity:1;}
+.watch-platform:hover .wp-arrow{opacity:1;transform:translateX(0);}
+.wp-icon{font-size:1.4rem;flex-shrink:0;}
+.wp-info{flex:1;min-width:0;}
+.wp-name{font-weight:600;font-size:.88rem;}
+.wp-type{font-size:.68rem;color:var(--text2);margin-top:.1rem;}
+.wp-arrow{color:var(--accent2);opacity:0;transform:translateX(-4px);transition:all .2s;font-size:.9rem;}
+.watch-note{margin-top:1rem;display:flex;align-items:center;gap:.5rem;color:var(--text3);font-size:.75rem;}
+.watch-note svg{flex-shrink:0;}
+
+/* CHARACTERS */
+.chars-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:.75rem;}
+.char-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;text-align:center;transition:transform .2s,border-color .2s;}
+.char-card:hover{transform:translateY(-3px);border-color:rgba(232,69,26,.3);}
+.char-img{position:relative;padding-top:120%;overflow:hidden;background:var(--bg3);}
+.char-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;}
+.char-info{padding:.5rem .4rem;}
+.char-name{font-size:.7rem;font-weight:600;line-height:1.3;margin-bottom:.1rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.char-role{font-size:.6rem;color:var(--text2);}
+.char-va{font-size:.6rem;color:var(--accent2);margin-top:.1rem;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
+/* MISC */
+.loader-wrap{display:flex;justify-content:center;align-items:center;padding:4rem;grid-column:1/-1;}
+.loader{width:40px;height:40px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent);animation:spin .8s linear infinite;}
+.empty-state{padding:5rem 3rem;text-align:center;grid-column:1/-1;}
+.empty-icon{font-size:4rem;margin-bottom:1rem;opacity:.4;}
+.empty-state h3{font-size:1.2rem;margin-bottom:.5rem;}
+.empty-state p{color:var(--text2);font-size:.9rem;}
+.page-header{padding:7rem 3rem 2rem;border-bottom:1px solid var(--border);}
+.page-header h1{font-family:'Bebas Neue',cursive;font-size:2.5rem;letter-spacing:3px;}
+.page-header p{color:var(--text2);margin-top:.4rem;}
+.search-results-page{padding:6rem 3rem 4rem;min-height:100vh;}
+.search-header{margin-bottom:2rem;}
+.search-header h2{font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:2px;margin-bottom:.3rem;}
+.search-header p{color:var(--text2);font-size:.9rem;}
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:300;background:var(--bg3);border:1px solid var(--accent);color:var(--text);padding:.75rem 1.5rem;border-radius:8px;font-size:.9rem;font-weight:500;transform:translateY(100px);opacity:0;transition:all .3s;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:3rem;text-align:center;color:var(--text2);font-size:.85rem;}
+footer .footer-logo{font-family:'Bebas Neue',cursive;font-size:1.5rem;letter-spacing:3px;color:var(--accent);margin-bottom:1rem;}
+footer p{line-height:1.8;max-width:500px;margin:0 auto;}
+.legal-badge{display:inline-flex;align-items:center;gap:.4rem;margin-top:1rem;background:rgba(80,200,120,.1);border:1px solid rgba(80,200,120,.3);color:#50c878;padding:.3rem .8rem;border-radius:20px;font-size:.75rem;font-weight:600;}
+.view{display:none;}.view.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.detail-layout{grid-template-columns:1fr;padding:0 1.5rem 3rem;margin-top:-50px;}.detail-info{padding-top:0;}.hero-cards{display:none;}}
+@media(max-width:768px){nav{padding:0 1rem;}.nav-links{display:none;}.search-bar input{width:130px;}.hero-content{padding:0 1.5rem;}.section{padding:3rem 1.5rem;}.anime-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.75rem;}.page-header{padding:5rem 1.5rem 1.5rem;}.search-results-page{padding:5rem 1.5rem 3rem;}.watch-platforms{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showView('home')">KITSUNE<span>STREAM</span></div>
+  <ul class="nav-links">
+    <li><a id="nav-home" class="active" onclick="showView('home')">Home</a></li>
+    <li><a id="nav-trending" onclick="showView('trending')">Trending</a></li>
+    <li><a id="nav-genres" onclick="showView('genres')">Genres</a></li>
+    <li><a id="nav-watchlist" onclick="showView('watchlist')">Watchlist</a></li>
+  </ul>
+  <div class="search-bar">
+    <input type="text" id="search-input" placeholder="Search anime..." onkeydown="if(event.key==='Enter')doSearch()">
+    <button class="search-btn" onclick="doSearch()">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="view-home" class="view active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-tag">🦊 Free · Legal · Ad-Free Discovery</div>
+      <h1 class="hero-title">DISCOVER<br>YOUR NEXT<br><span class="accent">OBSESSION</span></h1>
+      <p class="hero-desc">Explore hundreds of anime with full descriptions, character profiles, scores, and where to watch legally.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="document.getElementById('trending-section').scrollIntoView({behavior:'smooth'})">▶ Browse Trending</button>
+        <button class="btn-secondary" onclick="showView('genres')">Explore Genres</button>
+      </div>
+    </div>
+    <div class="hero-cards" id="hero-cards"></div>
+  </section>
+  <section class="section" id="trending-section">
+    <div class="section-header"><h2 class="section-title">Trending Now</h2><a class="see-all" onclick="showView('trending')">See All →</a></div>
+    <div class="anime-grid" id="trending-grid"></div>
+  </section>
+  <section class="section">
+    <div class="section-header"><h2 class="section-title">Top Rated All Time</h2></div>
+    <div class="anime-grid" id="toprated-grid"></div>
+  </section>
+  <section class="section">
+    <div class="section-header"><h2 class="section-title">Classic & Fan Favorites</h2></div>
+    <div class="anime-grid" id="classics-grid"></div>
+  </section>
+</div>
+
+<!-- TRENDING PAGE -->
+<div id="view-trending" class="view">
+  <div class="page-header"><h1>🔥 Trending</h1><p>Most popular anime right now</p></div>
+  <div class="section"><div class="anime-grid" id="trending-page-grid"></div></div>
+</div>
+
+<!-- GENRES -->
+<div id="view-genres" class="view">
+  <div class="page-header"><h1>🎭 Browse by Genre</h1><p>Find anime that matches your mood</p></div>
+  <div class="section">
+    <div class="genres-grid" id="genres-grid"></div>
+    <div id="genre-results-wrap" style="margin-top:2.5rem;display:none;">
+      <div class="section-header"><h2 class="section-title" id="genre-results-title">Results</h2></div>
+      <div class="anime-grid" id="genre-results"></div>
+    </div>
+  </div>
+</div>
+
+<!-- WATCHLIST -->
+<div id="view-watchlist" class="view">
+  <div class="page-header"><h1>📚 My Watchlist</h1><p id="watchlist-count">0 titles saved</p></div>
+  <div class="section">
+    <div class="anime-grid" id="watchlist-grid"></div>
+    <div class="empty-state" id="watchlist-empty"><div class="empty-icon">📭</div><h3>Your watchlist is empty</h3><p>Click any anime and hit "+ Watchlist" to save it</p></div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div id="view-search" class="view">
+  <div class="search-results-page">
+    <div class="search-header"><h2>Search Results</h2><p id="search-subtitle"></p></div>
+    <div class="anime-grid" id="search-grid"></div>
+  </div>
+</div>
+
+<!-- DETAIL PAGE -->
+<div id="view-detail" class="view">
+  <div class="detail-banner">
+    <img id="d-banner" src="" alt="">
+    <div class="db-ov1"></div><div class="db-ov2"></div>
+    <button class="detail-back" onclick="goBack()">← Back</button>
+  </div>
+  <div class="detail-layout">
+    <div class="detail-left">
+      <div class="detail-poster"><img id="d-poster" src="" alt=""></div>
+      <button class="watchlist-btn" id="d-wl-btn" onclick="toggleWatchlist()">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span id="d-wl-text">+ Watchlist</span>
+      </button>
+      <div class="detail-meta-grid" id="d-meta"></div>
+    </div>
+    <div class="detail-info">
+      <h1 class="detail-title-en" id="d-title"></h1>
+      <div class="detail-title-jp" id="d-title-jp"></div>
+      <div class="detail-stats" id="d-stats"></div>
+      <div class="detail-genres" id="d-genres"></div>
+      <div class="dsh">Synopsis</div>
+      <p class="detail-desc" id="d-desc"></p>
+
+      <!-- FIND & WATCH — replaces trailer button -->
+      <div class="watch-section">
+        <div class="watch-section-heading">Find &amp; Watch</div>
+        <p class="watch-section-sub">Available on these legal streaming platforms — click to search for this title:</p>
+        <div class="watch-platforms" id="d-watch"></div>
+        <div class="watch-note">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Availability varies by region. A subscription may be required.
+        </div>
+      </div>
+
+      <div class="dsh" id="d-chars-h" style="display:none">Characters &amp; Voice Actors</div>
+      <div class="chars-grid" id="d-chars"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">KITSUNESTREAM</div>
+  <p>KitsuneStream is an anime discovery platform. We do not host or distribute any video content. All metadata sourced from AniList. All streaming links direct to licensed providers only.</p>
+  <div class="legal-badge">✓ Legal &amp; DMCA Compliant</div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════
+// PLATFORM DATA
+// ═══════════════════════════════════
+const PLATFORMS = {
+  Crunchyroll: { icon:'🟠', type:'Subscription / Free with ads' },
+  Netflix:     { icon:'🔴', type:'Subscription required' },
+  Funimation:  { icon:'🟣', type:'Subscription required' },
+  HIDIVE:      { icon:'🔵', type:'Subscription required' },
+  'Amazon Prime Video': { icon:'🔷', type:'Subscription required' },
+  'Disney+':   { icon:'⭐', type:'Subscription required' },
+  Hulu:        { icon:'🟢', type:'Subscription required' },
+  'HBO Max':   { icon:'🟤', type:'Subscription required' },
+  Tubi:        { icon:'🟡', type:'Free with ads' },
+};
+const PLATFORM_URLS = {
+  Crunchyroll: t=>`https://www.crunchyroll.com/search?q=${encodeURIComponent(t)}`,
+  Netflix:     t=>`https://www.netflix.com/search?q=${encodeURIComponent(t)}`,
+  Funimation:  t=>`https://www.funimation.com/search/?q=${encodeURIComponent(t)}`,
+  HIDIVE:      t=>`https://www.hidive.com/search?q=${encodeURIComponent(t)}`,
+  'Amazon Prime Video': t=>`https://www.amazon.com/s?k=${encodeURIComponent(t)}+anime`,
+  'Disney+':   t=>`https://www.disneyplus.com/search/${encodeURIComponent(t)}`,
+  Hulu:        t=>`https://www.hulu.com/search?q=${encodeURIComponent(t)}`,
+  'HBO Max':   t=>`https://www.hbomax.com/`,
+  Tubi:        t=>`https://tubitv.com/search/${encodeURIComponent(t)}`,
+};
+
+// ═══════════════════════════════════
+// ANIME DATABASE
+// ═══════════════════════════════════
+const DB = [
+  {id:1,title:"Attack on Titan",titleJP:"進撃の巨人",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx16498-73IhOXpJZiMF.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg",score:9.0,episodes:25,year:2013,status:"Finished",format:"TV",genres:["Action","Drama","Fantasy","Mystery"],studio:"Wit Studio",duration:24,desc:"Centuries ago, mankind was slaughtered to near extinction by monstrous humanoid creatures called Titans, forcing humans to hide behind enormous concentric walls. Eren Yeager, along with his adoptive sister Mikasa and friend Armin, joins the Survey Corps after their home is destroyed, vowing to cleanse the world of Titans and uncover the terrifying truth about them.",chars:[{name:"Eren Yeager",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b40882-K1gn5BbKXRqk.jpg",va:"Yuki Kaji"},{name:"Mikasa Ackerman",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b40881-uCXLNRCbJxjj.jpg",va:"Yui Ishikawa"},{name:"Armin Arlert",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b40880-NrHUDrQlsHkf.jpg",va:"Marina Inoue"},{name:"Levi Ackerman",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b40883-vBFMkdHUCJaG.jpg",va:"Hiroshi Kamiya"}],streams:["Crunchyroll","Funimation","Hulu"]},
+  {id:2,title:"Demon Slayer",titleJP:"鬼滅の刃",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx101922-WBsBl0ClmgYL.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/101922-YV09HwyAa1Q1.jpg",score:8.7,episodes:26,year:2019,status:"Finished",format:"TV",genres:["Action","Fantasy","Historical","Supernatural"],studio:"ufotable",duration:23,desc:"A family is attacked by demons and only two members survive — Tanjiro and his sister Nezuko, who is slowly turning into a demon. Tanjiro sets out to become a demon slayer to avenge his family and cure his sister. The breathtaking animation by ufotable and deeply emotional storytelling make this one of the most celebrated anime of the modern era.",chars:[{name:"Tanjiro Kamado",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b157937-4SzJhklf6iZo.jpg",va:"Natsuki Hanae"},{name:"Nezuko Kamado",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b157940-7bS8U5HLzJz0.jpg",va:"Akari Kitou"},{name:"Zenitsu Agatsuma",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b157941-9JgBEAlb8L5N.jpg",va:"Hiro Shimono"},{name:"Inosuke Hashibira",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b157942-nkl96c0cGnrs.jpg",va:"Yoshitsugu Matsuoka"}],streams:["Crunchyroll","Netflix","Funimation"]},
+  {id:3,title:"Fullmetal Alchemist: Brotherhood",titleJP:"鋼の錬金術師",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx5114-KJTQz9AIm3Dk.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/5114-35fmzNkOmFiI.jpg",score:9.1,episodes:64,year:2009,status:"Finished",format:"TV",genres:["Action","Adventure","Drama","Fantasy","Military"],studio:"Bones",duration:24,desc:"Two brothers lose their mother to an incurable disease. With the power of alchemy, they attempt to resurrect her. The attempt fails catastrophically, and as a toll one brother loses his arm and leg while the other loses his entire body. They set off to find the Philosopher's Stone to restore themselves, uncovering a vast government conspiracy along the way.",chars:[{name:"Edward Elric",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b11-NzkiHsGLXZO4.jpg",va:"Romi Park"},{name:"Alphonse Elric",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b12-iFMTbN4q7NiT.jpg",va:"Rie Kugimiya"},{name:"Roy Mustang",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b13-v9aYGRh3RQMF.jpg",va:"Shinichiro Miki"},{name:"Winry Rockbell",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b15-WQ9VmjJbGOJ0.jpg",va:"Megumi Takamoto"}],streams:["Crunchyroll","Netflix","Funimation"]},
+  {id:4,title:"One Piece",titleJP:"ワンピース",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21-YCDoj1EkAxFn.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg",score:8.7,episodes:1100,year:1999,status:"Releasing",format:"TV",genres:["Action","Adventure","Comedy","Fantasy","Supernatural"],studio:"Toei Animation",duration:24,desc:"Monkey D. Luffy sets sail from his small village to become the King of the Pirates — the one who finds the legendary treasure called the One Piece. With a crew of loyal friends each pursuing their own dreams, Luffy travels the vast Grand Line, facing powerful enemies, corrupt governments, and the greatest pirates the world has ever seen.",chars:[{name:"Monkey D. Luffy",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b40-JhBCKqfkDRNG.jpg",va:"Mayumi Tanaka"},{name:"Roronoa Zoro",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b41-z2wjFHhCkRol.jpg",va:"Kazuya Nakai"},{name:"Nami",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b42-4ZTCaD1gFJVE.jpg",va:"Akemi Okamura"},{name:"Sanji",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b43-cDlCTFhbwArn.jpg",va:"Hiroaki Hirata"}],streams:["Crunchyroll","Funimation"]},
+  {id:5,title:"Jujutsu Kaisen",titleJP:"呪術廻戦",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx113415-bbBWj4pEFseh.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/113415-ZkurCFRZsAEP.jpg",score:8.7,episodes:24,year:2020,status:"Releasing",format:"TV",genres:["Action","Supernatural","School","Horror"],studio:"MAPPA",duration:23,desc:"Yuji Itadori is a physically gifted high schooler who stumbles into the world of Jujutsu sorcerers after swallowing a cursed finger belonging to the legendary demon Ryomen Sukuna. Guided by the world's strongest sorcerer Satoru Gojo, Yuji enrols at Tokyo Jujutsu High and must consume all of Sukuna's fingers before being executed.",chars:[{name:"Yuji Itadori",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b177820-L4bBCxwR0eMa.jpg",va:"Junya Enoki"},{name:"Megumi Fushiguro",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b177822-IpAeGiS0ZLTH.jpg",va:"Yuma Uchida"},{name:"Satoru Gojo",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b177824-UQBUHVXbfPDk.jpg",va:"Yuichi Nakamura"},{name:"Nobara Kugisaki",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b177823-wHe9IwKBGeqU.jpg",va:"Asami Seto"}],streams:["Crunchyroll"]},
+  {id:6,title:"Naruto",titleJP:"ナルト",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx20-aFDHzPMeHLna.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/20-6TYvJU4VLKR1.jpg",score:8.0,episodes:220,year:2002,status:"Finished",format:"TV",genres:["Action","Adventure","Comedy","Supernatural","Martial Arts"],studio:"Pierrot",duration:23,desc:"Naruto Uzumaki is an energetic, knuckle-headed ninja who dreams of becoming Hokage — the strongest and most respected leader of his village. Shunned by villagers because of the demon fox spirit sealed within him, Naruto must overcome loneliness, self-doubt, and countless enemies on his journey to prove himself and protect those he loves.",chars:[{name:"Naruto Uzumaki",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b17-orbXwOzjAjyf.jpg",va:"Junko Takeuchi"},{name:"Sasuke Uchiha",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b18-7xgNYUbgSIYi.jpg",va:"Noriaki Sugiyama"},{name:"Sakura Haruno",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b19-NxZDVFZEBrgG.jpg",va:"Chie Nakamura"},{name:"Kakashi Hatake",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b85-FiaHBTJiNWHv.jpg",va:"Kazuhiko Inoue"}],streams:["Crunchyroll","Netflix"]},
+  {id:7,title:"Death Note",titleJP:"デスノート",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1535-lawCwhzhi5GV.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/1535-M4MFWjOJMZAf.jpg",score:8.7,episodes:37,year:2006,status:"Finished",format:"TV",genres:["Mystery","Supernatural","Thriller","Psychological"],studio:"Madhouse",duration:23,desc:"High school prodigy Light Yagami discovers a supernatural notebook dropped by the shinigami Ryuk — any person whose name is written in it will die. Believing he can use it to create a utopia free of crime, Light becomes a serial killer targeting criminals. But the brilliant detective L is hot on his trail in a breathtaking game of cat and mouse.",chars:[{name:"Light Yagami",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b80-xRlkd6b0LoMl.jpg",va:"Mamoru Miyano"},{name:"L Lawliet",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b79-bK2diyITQfHG.jpg",va:"Kappei Yamaguchi"},{name:"Ryuk",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b82-8A7JtBFshC5U.jpg",va:"Shido Nakamura"},{name:"Misa Amane",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b83-2OTmCBNPWpQX.jpg",va:"Aya Hirano"}],streams:["Crunchyroll","Netflix"]},
+  {id:8,title:"Dragon Ball Z",titleJP:"ドラゴンボールZ",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx813-WggKGqm7V4Z3.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/813-PdKlLNpJFQvg.jpg",score:8.2,episodes:291,year:1989,status:"Finished",format:"TV",genres:["Action","Adventure","Comedy","Fantasy","Martial Arts"],studio:"Toei Animation",duration:24,desc:"Five years after winning the World Martial Arts tournament, Goku is living a peaceful life with his family — until the arrival of Raditz, a Saiyan warrior who reveals Goku's true alien heritage. This sets off an epic saga of increasingly powerful villains, transformations, and battles that defined an entire generation of anime fans worldwide.",chars:[{name:"Goku",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b246-GTefkJcIJoMm.jpg",va:"Masako Nozawa"},{name:"Vegeta",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b913-EGbfFJbkJpXW.jpg",va:"Ryou Horikawa"},{name:"Gohan",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b247-oeN3LCKoO6vC.jpg",va:"Masako Nozawa"},{name:"Piccolo",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b251-eHXfIIhlvMuY.jpg",va:"Toshio Furukawa"}],streams:["Crunchyroll","Funimation"]},
+  {id:9,title:"Hunter x Hunter",titleJP:"ハンター×ハンター",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx11061-B8HKB2nPRVPR.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/11061-RZMjrGGaXzYk.jpg",score:9.0,episodes:148,year:2011,status:"Finished",format:"TV",genres:["Action","Adventure","Fantasy","Martial Arts","Supernatural"],studio:"Madhouse",duration:23,desc:"Gon Freecss dreams of becoming a Hunter — an elite member of society permitted to pursue rare beasts, criminals, and treasures. His journey to find his absent father Ging leads him into a vast world of danger and wonder, where he bonds with Killua Zoldyck, a trained assassin, in one of anime's most beloved friendships.",chars:[{name:"Gon Freecss",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b30145-B4xGqvLvUX4w.jpg",va:"Megumi Han"},{name:"Killua Zoldyck",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b30146-SExbdVvNqjCd.jpg",va:"Mariya Ise"},{name:"Kurapika",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b30147-l0QDXMZYd7Y1.jpg",va:"Miyuki Sawashiro"},{name:"Leorio",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b30148-EzpxVGJZNqxd.jpg",va:"Keiji Fujiwara"}],streams:["Crunchyroll","Netflix"]},
+  {id:10,title:"My Hero Academia",titleJP:"僕のヒーローアカデミア",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21459-YXNkn2HQWvmH.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/21459-0LSldMwmPkqP.jpg",score:8.2,episodes:113,year:2016,status:"Releasing",format:"TV",genres:["Action","Comedy","School","Super Power"],studio:"Bones",duration:24,desc:"In a world where 80% of people have superpowers called Quirks, Izuku Midoriya is born without any. Despite this, he dreams of becoming a hero. His chance arrives when he meets All Might, the greatest hero alive, who passes on his legendary power — One For All — to Izuku, kickstarting an incredible heroic journey.",chars:[{name:"Izuku Midoriya",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b112221-l2LL3lJCSqQB.jpg",va:"Daiki Yamashita"},{name:"Katsuki Bakugo",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b112222-GS9o1zL7pjC8.jpg",va:"Nobuhiko Okamoto"},{name:"Ochaco Uraraka",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b112230-9i5fq2sJHKZB.jpg",va:"Ayane Sakura"},{name:"All Might",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b112224-lJGa8IQHZ5Kz.jpg",va:"Kenta Miyake"}],streams:["Crunchyroll","Funimation"]},
+  {id:11,title:"Tokyo Ghoul",titleJP:"東京喰種",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx20605-KiOfNZaNz4QL.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/20605-hFuPCgUjdEfT.jpg",score:7.7,episodes:12,year:2014,status:"Finished",format:"TV",genres:["Action","Drama","Horror","Psychological","Supernatural"],studio:"Pierrot",duration:24,desc:"College student Kaneki Ken barely survives an attack by a ghoul — a creature that looks human but feeds on flesh. After a life-saving organ transplant from the ghoul who attacked him, Kaneki becomes a half-ghoul hybrid, forced to navigate two worlds: the human life he once knew and the violent underground ghoul society of Tokyo.",chars:[{name:"Ken Kaneki",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b59803-IEqbzk7FbZi9.jpg",va:"Natsuki Hanae"},{name:"Touka Kirishima",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b59804-K5JhXKrYoKYq.jpg",va:"Sora Amamiya"},{name:"Rize Kamishiro",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b59807-bX4FMkm9o9pQ.jpg",va:"Kana Hanazawa"}],streams:["Crunchyroll","Funimation"]},
+  {id:12,title:"Spirited Away",titleJP:"千と千尋の神隠し",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx513-xl1Z0Zk28XF2.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/513-hxBOANrV2lSJ.jpg",score:9.1,episodes:1,year:2001,status:"Finished",format:"MOVIE",genres:["Adventure","Fantasy","Supernatural","Drama"],studio:"Studio Ghibli",duration:124,desc:"Ten-year-old Chihiro and her parents stumble into the spirit world on the way to their new home. When her parents are transformed into pigs by the witch Yubaba, Chihiro must work at Yubaba's bathhouse to survive and find a way to rescue them. A timeless Studio Ghibli masterpiece that won the Academy Award for Best Animated Feature.",chars:[{name:"Chihiro Ogino",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b3009-sSBCpDW8IKaO.jpg",va:"Daveigh Chase"},{name:"Haku",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b3010-eCGT0LHpuDJx.jpg",va:"Jason Marsden"},{name:"Yubaba",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b3012-OPpbIhXKlkh0.jpg",va:"Suzanne Pleshette"}],streams:["Netflix","HBO Max"]},
+  {id:13,title:"Vinland Saga",titleJP:"ヴィンランド・サガ",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx101348-dVgge4hSBz9o.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/101348-LtxJh6CjD4oV.jpg",score:8.8,episodes:24,year:2019,status:"Finished",format:"TV",genres:["Action","Adventure","Drama","Historical","Martial Arts"],studio:"Wit Studio",duration:22,desc:"Young Thorfinn grows up hearing tales of the legendary land called Vinland. After his father is murdered by the mercenary Askeladd, Thorfinn joins the killer's crew to exact his revenge, becoming a terrifying warrior himself. But war and vengeance slowly hollow him out, and the truth of his father's ideals begins to dawn on him.",chars:[{name:"Thorfinn",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b122271-WJVaP8lqR0M2.jpg",va:"Yuto Uemura"},{name:"Askeladd",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b122277-RNkXiNqvtDgO.jpg",va:"Naoya Uchida"},{name:"Thorkell",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b122279-OsYjSlVCPD9n.jpg",va:"Akio Ohtsuka"}],streams:["Amazon Prime Video","Crunchyroll"]},
+  {id:14,title:"Steins;Gate",titleJP:"シュタインズ・ゲート",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx9253-9ZRaKJAQnEmf.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/9253-bX7J3RWGV3ZC.jpg",score:9.1,episodes:24,year:2011,status:"Finished",format:"TV",genres:["Drama","Sci-Fi","Thriller","Psychological"],studio:"White Fox",duration:24,desc:"Self-proclaimed mad scientist Rintarou Okabe accidentally discovers that his microwave can send text messages to the past. As he and his lab members experiment with time, the consequences spiral horrifyingly out of control. A masterpiece of sci-fi storytelling about the butterfly effect, sacrifice, and the price of playing god.",chars:[{name:"Rintarou Okabe",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b35372-ZHKK8WMYLTPP.jpg",va:"Mamoru Miyano"},{name:"Kurisu Makise",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b35373-lhxqMNKf1tIp.jpg",va:"Asami Imai"},{name:"Mayuri Shiina",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b35374-YjHqmUGEAkKD.jpg",va:"Kana Hanazawa"}],streams:["Crunchyroll","Funimation"]},
+  {id:15,title:"Bleach",titleJP:"ブリーチ",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx269-2Q6fJVqMk2Oy.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/269-3HuyxD7VHdGU.jpg",score:8.0,episodes:366,year:2004,status:"Releasing",format:"TV",genres:["Action","Adventure","Supernatural","Martial Arts"],studio:"Pierrot",duration:24,desc:"Ichigo Kurosaki can see ghosts — a gift that disrupts his otherwise ordinary life until he encounters Soul Reaper Rukia Kuchiki and absorbs all of her powers. Forced to take on her duties battling evil spirits called Hollows, Ichigo is pulled into the Soul Society, unlocking a destiny far greater than he ever imagined.",chars:[{name:"Ichigo Kurosaki",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b5-Dp5nwMfX4CZJ.jpg",va:"Masakazu Morita"},{name:"Rukia Kuchiki",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b6-d1ywqBCOcJ3h.jpg",va:"Fumiko Orikasa"},{name:"Orihime Inoue",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b7-N2zHHDHJpjbN.jpg",va:"Yuki Matsuoka"}],streams:["Crunchyroll","Disney+"]},
+  {id:16,title:"Spy x Family",titleJP:"SPY×FAMILY",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx140960-vN39AmOWrVB5.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/140960-viNGaJSmKveJ.jpg",score:8.5,episodes:25,year:2022,status:"Releasing",format:"TV",genres:["Action","Comedy","Slice of Life"],studio:"Wit Studio",duration:24,desc:"Master spy Loid Forger must build a fake family to complete a mission. He adopts Anya, a girl who is secretly a telepath, and marries Yor, a woman who is secretly an assassin. None of them know each other's secrets — and the result is one of the funniest and most heartwarming anime families ever created.",chars:[{name:"Loid Forger",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b222029-YDYUO3KR9J1B.jpg",va:"Takuya Eguchi"},{name:"Yor Forger",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b222030-cFsKSmVsTVMF.jpg",va:"Saori Hayami"},{name:"Anya Forger",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b222028-8b9aJNmhWrLS.jpg",va:"Atsumi Tanezaki"}],streams:["Crunchyroll"]},
+  {id:17,title:"Chainsaw Man",titleJP:"チェンソーマン",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx127230-FlochcFsyoOB.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/127230-41SXCqlVz8iN.jpg",score:8.5,episodes:12,year:2022,status:"Finished",format:"TV",genres:["Action","Adventure","Horror","Supernatural"],studio:"MAPPA",duration:24,desc:"Denji is a broke young man surviving by hunting devils alongside his chainsaw devil dog Pochita. After being betrayed and killed by the yakuza, he merges with Pochita and is reborn as Chainsaw Man — a hybrid devil who can manifest chainsaws from his body. Now he works for the government's devil hunters in exchange for a simple life.",chars:[{name:"Denji",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b178443-e01h9w7gTKoO.jpg",va:"Kikunosuke Toya"},{name:"Makima",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b178448-BjKwHUifGGzU.jpg",va:"Tomori Kusunoki"},{name:"Power",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b178447-t3JiIv5Bqxb1.jpg",va:"Fairouz Ai"}],streams:["Crunchyroll"]},
+  {id:18,title:"Cowboy Bebop",titleJP:"カウボーイビバップ",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1-CXfdCtfKVxmn.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/1-T3PJUjFJyRwg.jpg",score:8.9,episodes:26,year:1998,status:"Finished",format:"TV",genres:["Action","Adventure","Drama","Sci-Fi","Space"],studio:"Sunrise",duration:24,desc:"In 2071, bounty hunters Spike Spiegel and Jet Black roam the solar system aboard their ship the Bebop, chasing criminals for cash. Joined by the amnesiac gambler Faye Valentine and hacker prodigy Edward, the crew drifts through space while wrestling with their haunted pasts. A jazz-soaked, noir-infused masterpiece of anime storytelling.",chars:[{name:"Spike Spiegel",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b1-KoS0X8ZTVZH2.jpg",va:"Koichi Yamadera"},{name:"Faye Valentine",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b3-0DpHUEsTSXV4.jpg",va:"Megumi Hayashibara"},{name:"Jet Black",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b2-7vl2l8X2T7fk.jpg",va:"Unshou Ishizuka"}],streams:["Crunchyroll","Netflix","Funimation"]},
+  {id:19,title:"Mob Psycho 100",titleJP:"モブサイコ100",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21387-J5kDGRCHGHa4.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/21387-mN6oSGvW3yXX.jpg",score:8.8,episodes:12,year:2016,status:"Finished",format:"TV",genres:["Action","Comedy","Slice of Life","Supernatural","Psychological"],studio:"Bones",duration:24,desc:"Shigeo 'Mob' Kageyama is an 8th grader with immeasurable psychic power. To keep his abilities from erupting, he suppresses his emotions entirely. Working under con-man psychic Reigen Arataka, Mob just wants to be normal — but the psychic world keeps pulling him back. A stunning, funny, and profoundly human story about growing up.",chars:[{name:"Shigeo Kageyama",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b110765-Fg3LPfmXPqt5.jpg",va:"Setsuo Ito"},{name:"Reigen Arataka",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b110766-XJn1b5RiG8eH.jpg",va:"Takahiro Sakurai"},{name:"Dimple",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b110767-3MJQJlR4mAPy.jpg",va:"Akio Ohtsuka"}],streams:["Crunchyroll","Netflix"]},
+  {id:20,title:"Sword Art Online",titleJP:"ソードアート・オンライン",img:"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx11757-PXvPnD4mTBM1.jpg",banner:"https://s4.anilist.co/file/anilistcdn/media/anime/banner/11757-1JHFe2UMVDnl.jpg",score:7.2,episodes:25,year:2012,status:"Finished",format:"TV",genres:["Action","Adventure","Fantasy","Romance","Game"],studio:"A-1 Pictures",duration:23,desc:"In 2022, the VR game Sword Art Online launches with full-dive technology. But when 10,000 players log in on launch day, the game's creator traps them inside — death in the game means death in real life. The only way out is to beat all 100 floors of the game's tower. Kirito, a skilled solo player, must fight his way to the top.",chars:[{name:"Kirito",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b36828-h4JWmCCn6McG.jpg",va:"Yoshitsugu Matsuoka"},{name:"Asuna Yuuki",role:"MAIN",img:"https://s4.anilist.co/file/anilistcdn/character/large/b36828-h4JWmCCn6McG.jpg",va:"Haruka Tomatsu"},{name:"Sinon",role:"SUPPORTING",img:"https://s4.anilist.co/file/anilistcdn/character/large/b68005-Ow1ltyFKlJze.jpg",va:"Miyuki Sawashiro"}],streams:["Crunchyroll","Netflix","Funimation"]},
+];
+
+const GENRE_ICONS={Action:'⚔️',Adventure:'🗺️',Comedy:'😂',Drama:'🎭',Fantasy:'🔮',Horror:'👻',Mystery:'🔍',Romance:'💕','Sci-Fi':'🚀','Slice of Life':'🌸',Sports:'🏆',Supernatural:'✨',Thriller:'😰',Mecha:'🤖',Music:'🎵',Psychological:'🧠',Historical:'📜','Martial Arts':'🥋','Super Power':'💥',School:'🏫',Space:'🌌',Military:'🎖️',Game:'🎮'};
+
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+let watchlist=JSON.parse(localStorage.getItem('kitsune_wl')||'[]');
+let currentAnime=null;
+let prevView='home';
+
+// ═══════════════════════════════════
+// CARD
+// ═══════════════════════════════════
+function card(a,delay=0){
+  const score=a.score?a.score.toFixed(1):a.averageScore?(a.averageScore/10).toFixed(1):'—';
+  const title=a.title||'Unknown';
+  const img=a.img||a.coverImage?.large||'';
+  const desc=(a.desc||a.description||'').replace(/<[^>]*>/g,'').substring(0,90);
+  const safe=btoa(unescape(encodeURIComponent(JSON.stringify(a))));
+  return `<div class="anime-card" style="animation-delay:${delay}ms" onclick="openDetail('${safe}')">
+    <div class="card-img-wrap">
+      <img class="card-img" src="${img}" alt="${title}" loading="lazy" onerror="this.style.opacity='.3'">
+      <div class="card-overlay"><button class="info-btn">View Details</button></div>
+      ${a.format?`<div class="card-badge">${a.format}</div>`:''}
+      ${score!=='—'?`<div class="card-score">⭐ ${score}</div>`:''}
+    </div>
+    <div class="card-info">
+      <div class="card-title">${title}</div>
+      ${desc?`<div class="card-desc">${desc}…</div>`:''}
+      <div class="card-meta">
+        ${a.year||a.startDate?.year?`<span class="card-tag">${a.year||a.startDate?.year}</span>`:''}
+        ${a.episodes?`<span class="card-tag">${a.episodes} ep</span>`:''}
+        ${a.genres?.[0]?`<span class="card-tag">${a.genres[0]}</span>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+function renderGrid(id,list){
+  const el=document.getElementById(id);
+  if(!list||!list.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">🔍</div><h3>No results</h3></div>';return;}
+  el.innerHTML=list.map((a,i)=>card(a,i*45)).join('');
+}
+
+// ═══════════════════════════════════
+// VIEWS
+// ═══════════════════════════════════
+function showView(name){
+  if(name!=='detail')prevView=name;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  const n=document.getElementById('nav-'+name);if(n)n.classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='genres')buildGenres();
+  if(name==='watchlist')loadWatchlist();
+}
+function goBack(){showView(prevView);}
+
+// ═══════════════════════════════════
+// HOME
+// ═══════════════════════════════════
+function loadHome(){
+  renderGrid('trending-grid',DB.slice(0,8));
+  renderGrid('toprated-grid',[...DB].sort((a,b)=>b.score-a.score).slice(0,8));
+  renderGrid('classics-grid',[...DB].sort((a,b)=>a.year-b.year).slice(0,8));
+  renderGrid('trending-page-grid',DB);
+  const picks=DB.slice(0,3);
+  document.getElementById('hero-cards').innerHTML=picks.map(a=>{
+    const safe=btoa(unescape(encodeURIComponent(JSON.stringify(a))));
+    return `<div class="hero-card" onclick="openDetail('${safe}')">
+      <img src="${a.img}" alt="${a.title}" loading="lazy">
+      <div class="hero-card-info">
+        <div class="hero-card-title">${a.title.substring(0,28)}</div>
+        <div class="hero-card-score">⭐ ${a.score.toFixed(1)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════
+// GENRES
+// ═══════════════════════════════════
+let genresBuilt=false;
+function buildGenres(){
+  if(genresBuilt)return;
+  const all=[...new Set(DB.flatMap(a=>a.genres))].sort();
+  document.getElementById('genres-grid').innerHTML=all.map(g=>`<div class="genre-card" onclick="selectGenre('${g}',this)"><div class="genre-icon">${GENRE_ICONS[g]||'🎬'}</div>${g}</div>`).join('');
+  genresBuilt=true;
+}
+function selectGenre(genre,el){
+  document.querySelectorAll('.genre-card').forEach(c=>c.classList.remove('ag'));
+  el.classList.add('ag');
+  const results=DB.filter(a=>a.genres.includes(genre));
+  const wrap=document.getElementById('genre-results-wrap');
+  wrap.style.display='block';
+  document.getElementById('genre-results-title').textContent=`${GENRE_ICONS[genre]||'🎬'} ${genre}`;
+  renderGrid('genre-results',results);
+  wrap.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ═══════════════════════════════════
+// WATCHLIST
+// ═══════════════════════════════════
+function loadWatchlist(){
+  document.getElementById('watchlist-count').textContent=`${watchlist.length} title${watchlist.length!==1?'s':''} saved`;
+  const empty=document.getElementById('watchlist-empty');
+  if(!watchlist.length){document.getElementById('watchlist-grid').innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  renderGrid('watchlist-grid',watchlist);
+}
+
+// ═══════════════════════════════════
+// SEARCH
+// ═══════════════════════════════════
+async function doSearch(){
+  const term=document.getElementById('search-input').value.trim();
+  if(!term)return;
+  showView('search');
+  document.getElementById('search-subtitle').textContent=`Searching for "${term}"…`;
+  document.getElementById('search-grid').innerHTML='<div class="loader-wrap"><div class="loader"></div></div>';
+  const q=term.toLowerCase();
+  let results=DB.filter(a=>a.title.toLowerCase().includes(q)||(a.titleJP&&a.titleJP.includes(q))||a.genres.some(g=>g.toLowerCase().includes(q))||a.desc.toLowerCase().includes(q));
+  try{
+    const r=await Promise.race([fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:`query($s:String){Page(page:1,perPage:10){media(search:$s,type:ANIME,isAdult:false){id title{english romaji}coverImage{large}averageScore episodes status format startDate{year}genres description(asHtml:false)}}}`,variables:{s:term}})}),new Promise((_,rej)=>setTimeout(()=>rej(),5000))]);
+    const data=await r.json();
+    const api=(data?.data?.Page?.media||[]).map(a=>({id:'api_'+a.id,title:a.title.english||a.title.romaji,img:a.coverImage?.large,score:a.averageScore?(a.averageScore/10):null,episodes:a.episodes,year:a.startDate?.year,genres:a.genres||[],status:a.status,format:a.format,desc:(a.description||'').replace(/<[^>]*>/g,''),streams:['Crunchyroll','Netflix','Funimation'],chars:[]}));
+    const existing=new Set(results.map(a=>a.title.toLowerCase()));
+    results=[...results,...api.filter(a=>!existing.has(a.title.toLowerCase()))];
+  }catch(e){}
+  document.getElementById('search-subtitle').textContent=`${results.length} results for "${term}"`;
+  renderGrid('search-grid',results);
+}
+
+// ═══════════════════════════════════
+// DETAIL
+// ═══════════════════════════════════
+function openDetail(safe){
+  let a;
+  try{a=JSON.parse(decodeURIComponent(escape(atob(safe))));}catch(e){return;}
+  currentAnime=a;
+  const title=a.title||'Unknown';
+  document.getElementById('d-banner').src=a.banner||a.bannerImage||a.img||'';
+  document.getElementById('d-poster').src=a.img||a.coverImage?.extraLarge||a.coverImage?.large||'';
+  document.getElementById('d-title').textContent=title;
+  document.getElementById('d-title-jp').textContent=a.titleJP&&a.titleJP!==title?a.titleJP:'';
+  // Stats
+  const score=a.score||(a.averageScore?(a.averageScore/10):null);
+  let stats='';
+  if(score)stats+=`<div><div class="dstat-val gold">⭐ ${score.toFixed(1)}</div><div class="dstat-lbl">Score</div></div>`;
+  if(a.episodes)stats+=`<div><div class="dstat-val">${a.episodes}</div><div class="dstat-lbl">Episodes</div></div>`;
+  if(a.year||a.startDate?.year)stats+=`<div><div class="dstat-val">${a.year||a.startDate?.year}</div><div class="dstat-lbl">Year</div></div>`;
+  document.getElementById('d-stats').innerHTML=stats;
+  // Genres
+  document.getElementById('d-genres').innerHTML=(a.genres||[]).slice(0,8).map(g=>`<span class="dg-tag">${g}</span>`).join('');
+  // Desc
+  document.getElementById('d-desc').textContent=a.desc||a.description||'No description available.';
+  // Meta
+  const meta=[];
+  if(a.format)meta.push(['Format',a.format]);
+  if(a.status)meta.push(['Status',{FINISHED:'✅ Finished',RELEASING:'🔴 Airing',NOT_YET_RELEASED:'🕐 Upcoming',CANCELLED:'❌ Cancelled',Finished:'✅ Finished',Releasing:'🔴 Airing'}[a.status]||a.status]);
+  if(a.studio)meta.push(['Studio',a.studio]);
+  if(a.duration)meta.push(['Ep Length',a.duration+'min']);
+  document.getElementById('d-meta').innerHTML=meta.map(([l,v])=>`<div class="meta-item"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('');
+
+  // ── FIND & WATCH (no trailer, enhanced platform cards)
+  const streams=a.streams||['Crunchyroll','Netflix','Funimation','HIDIVE'];
+  document.getElementById('d-watch').innerHTML=streams.map(s=>{
+    const p=PLATFORMS[s]||{icon:'🎬',type:'Streaming platform'};
+    const url=PLATFORM_URLS[s]?PLATFORM_URLS[s](title):'#';
+    return `<a class="watch-platform" href="${url}" target="_blank" rel="noopener">
+      <span class="wp-icon">${p.icon}</span>
+      <span class="wp-info"><div class="wp-name">${s}</div><div class="wp-type">${p.type}</div></span>
+      <span class="wp-arrow">→</span>
+    </a>`;
+  }).join('');
+
+  // Characters
+  const chars=a.chars||[];
+  const ch=document.getElementById('d-chars-h');
+  const cg=document.getElementById('d-chars');
+  if(chars.length){
+    ch.style.display='flex';
+    cg.innerHTML=chars.map(c=>`<div class="char-card">
+      <div class="char-img"><img src="${c.img||''}" alt="${c.name}" loading="lazy" onerror="this.style.opacity='.2'"></div>
+      <div class="char-info">
+        <div class="char-name">${c.name}</div>
+        <div class="char-role">${c.role}</div>
+        ${c.va?`<div class="char-va">VA: ${c.va}</div>`:''}
+      </div>
+    </div>`).join('');
+  }else{ch.style.display='none';cg.innerHTML='';}
+
+  updateWLBtn();
+  showView('detail');
+}
+
+// ═══════════════════════════════════
+// WATCHLIST
+// ═══════════════════════════════════
+function toggleWatchlist(){
+  if(!currentAnime)return;
+  const idx=watchlist.findIndex(a=>a.id===currentAnime.id&&a.title===currentAnime.title);
+  if(idx===-1){watchlist.push(currentAnime);showToast('Added to watchlist ✓');}
+  else{watchlist.splice(idx,1);showToast('Removed from watchlist');}
+  localStorage.setItem('kitsune_wl',JSON.stringify(watchlist));
+  updateWLBtn();
+}
+function updateWLBtn(){
+  const inWl=watchlist.find(a=>a.id===currentAnime?.id&&a.title===currentAnime?.title);
+  document.getElementById('d-wl-text').textContent=inWl?'In Watchlist':'+ Watchlist';
+  document.getElementById('d-wl-btn').classList.toggle('added',!!inWl);
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+loadHome();
+</script>
+</body>
+</html>
